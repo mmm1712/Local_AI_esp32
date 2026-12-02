@@ -20,7 +20,7 @@ I trained a 30.46-million-parameter Transformer and ran it offline on a Seeed XI
 
 Use a Seeed XIAO ESP32-S3 with 8 MB of flash and 8 MB of PSRAM, a Seeed Round Display, and a FAT32 microSD card. The guide shows how to prepare the card, flash the firmware, and check that the model is ready. In my filmed test, typing `hello` produced `Hi.`.
 
-[Installation guide](docs/xiao-touchscreen-demo.md) · [XIAO model ZIP](xiao_ai/demo_assets/pocketgpt-xiao-flash-psram.zip?raw=true) · [Firmware source](xiao_ai/keyboard_interfaces/xiao_flash_psram/)
+[Browser installer](docs/xiao-browser-installer.md) · [Manual installation](docs/xiao-touchscreen-demo.md) · [XIAO model ZIP](xiao_ai/demo_assets/pocketgpt-xiao-flash-psram.zip?raw=true) · [Firmware source](xiao_ai/keyboard_interfaces/xiao_flash_psram/)
 
 ## What made the XIAO faster
 

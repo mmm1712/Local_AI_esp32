@@ -1,0 +1,15 @@
+:root{color-scheme:light;background:#f5f4ed;color:#172c26;font-family:"DM Sans",system-ui,sans-serif}
+*{box-sizing:border-box}body{margin:0}main{max-width:1080px;margin:auto;padding:0 28px}
+header,footer,.actions{display:flex;align-items:center;gap:1rem}header{justify-content:space-between;padding:26px 0;border-bottom:1px solid #b9c4b8}
+header a{font-weight:750;text-decoration:none}a{color:#255543}header span,.help,figcaption,#revision,footer{font-size:.87rem;color:#475b50}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(26px,5vw,75px);align-items:center;padding:48px 0}
+figure{margin:0}figure img{width:100%;max-height:540px;object-fit:cover;display:block;border-radius:14px}figcaption{margin-top:9px}
+h1{font-size:clamp(2.5rem,5.5vw,4.5rem);line-height:.97;letter-spacing:-.065em;margin:0 0 20px}
+h2{font-size:1.6rem;letter-spacing:-.04em;margin:0 0 12px}.intro{font-size:1.1rem;line-height:1.55}
+.consent{display:flex;align-items:flex-start;gap:10px;line-height:1.45;margin:18px 0;cursor:pointer}.consent input{margin-top:4px}
+.actions{flex-wrap:wrap;gap:8px}button{font:inherit;font-weight:650;padding:.7rem 1rem;border-radius:6px;border:1px solid #1d513e;background:#1d513e;color:white;cursor:pointer}
+button:disabled{opacity:.43;cursor:default}.secondary{color:#214e3c;background:transparent}.link-button{background:transparent;border:0;padding:.65rem 0;text-decoration:underline;color:#214e3c}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #a95c26;outline-offset:3px}
+.status{border-left:3px solid #7a9b7f;padding-left:12px;margin:12px 0}.status p{margin:0;overflow-wrap:anywhere}.error{color:#8a2825}progress{accent-color:#1d513e;width:100%;margin-top:8px}
+.help{line-height:1.5}#report{background:#e6ece0;border-radius:10px;padding:24px;margin:0 0 32px}#replies{line-height:1.55;padding-left:1.6rem}#replies li{padding:.25rem 0;overflow-wrap:anywhere}footer{padding:20px 0 30px;border-top:1px solid #b9c4b8;flex-wrap:wrap}
+@media(max-width:740px){main{padding:0 18px}.layout{grid-template-columns:1fr;padding:25px 0}figure img{max-height:240px;object-position:50% 42%}h1{font-size:2.8rem}}
