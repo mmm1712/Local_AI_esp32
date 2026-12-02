@@ -8,6 +8,14 @@ I trained a 30.46-million-parameter Transformer and ran it offline on a Seeed XI
 
 <img src="docs/images/xiao-touchscreen-img-3508.jpg" alt="PocketGPT answering “How are you?” on the round XIAO display" width="640">
 
+<p><strong>Watch the full video</strong></p>
+
+<a href="https://youtu.be/mdeLR81hHNI">
+  <img src="https://i.ytimg.com/vi/mdeLR81hHNI/maxresdefault.jpg"
+       alt="Watch How to Train Your Own AI Model for ESP32 on YouTube"
+       width="480">
+</a>
+
 ## Run it on the round touchscreen
 
 Use a Seeed XIAO ESP32-S3 with 8 MB of flash and 8 MB of PSRAM, a Seeed Round Display, and a FAT32 microSD card. The guide shows how to prepare the card, flash the firmware, and check that the model is ready. In my filmed test, typing `hello` produced `Hi.`.
