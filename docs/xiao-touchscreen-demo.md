@@ -10,7 +10,7 @@ Use a **Seeed XIAO ESP32-S3 with 8 MB flash and 8 MB PSRAM**, a **Seeed Round Di
 
 The demo runs PocketGPT, a 30M-parameter Transformer. At startup, the board reads the tokenizer from microSD and copies part of the model into PSRAM. It generates replies from flash and PSRAM. The filmed firmware was locked to one board. The source here builds for compatible boards using the same model files. [Firmware source](../xiao_ai/keyboard_interfaces/xiao_flash_psram/) · [Filmed build and measurements](../xiao_ai/recorded_results/flash-psram-touchscreen/benchmark.json)
 
-1. **Set up the tools.** Open a terminal in the downloaded folder or at the root of the checkout. The build steps were checked on a Mac with Apple Silicon. Run these commands, complete the GCC 16 setup in the same terminal, and return here. [GCC 16 setup](https://github.com/mmm1712/Local_AI_esp32/blob/main/docs/TOOLCHAIN.md)
+1. **Set up the tools.** Open a terminal in the downloaded folder or at the root of the checkout. The build steps were checked on a Mac with Apple Silicon. Run these commands, complete the GCC 16 setup in the same terminal, and return here. [GCC 16 setup](TOOLCHAIN.md)
 
    ```sh
    export POCKETGPT_REPO="$PWD"

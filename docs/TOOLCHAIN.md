@@ -1,6 +1,6 @@
 # XIAO compiler setup
 
-XIAO's local firmware uses the official Espressif **GCC 16.1.0** compiler. Complete this once, in the same terminal as the [installation guide](ASSETS.md). The commands below were checked on **Apple Silicon macOS**.
+The PocketGPT Version 2 touchscreen firmware uses Espressif **GCC 16.1.0**. This one-time setup was tested on Apple Silicon Macs. First, run the commands in step 1 of the [touchscreen demo guide](xiao-touchscreen-demo.md#run-the-touchscreen-demo). Then continue here in the same Terminal window.
 
 ## Apple Silicon macOS
 
@@ -39,7 +39,7 @@ export POCKETGPT_GCC16_PACKAGE="$PWD/xtensa-esp-elf"
 cd "$POCKETGPT_REPO"
 ```
 
-Check that the compiler reports **GCC 16.1.0**, then return to [XIAO: Build](ASSETS.md#2-build).
+When the compiler reports **16.1.0**, return to the [touchscreen demo guide](xiao-touchscreen-demo.md#run-the-touchscreen-demo) and continue with step 2, **Prepare the card**.
 
 When using a new terminal later, activate the repository's `.venv` and set `POCKETGPT_GCC16_PACKAGE` to the same extracted `xtensa-esp-elf` folder. No new download is needed.
 
