@@ -1,6 +1,7 @@
 # PocketGPT for XIAO — Version 2
 
 - [Run the touchscreen demo](#run-the-touchscreen-demo)
+- [Follow the touchscreen model’s training and checkpoints](xiao-training-history.md)
 - [See the eight-architecture results](#see-the-eight-architecture-results)
 
 ## Run the touchscreen demo
@@ -57,4 +58,4 @@ The general text came from [FineWeb-Edu](https://huggingface.co/datasets/Hugging
 
 The video’s 11 scoring criteria span the pilot tests, the language results at 10 million targets, and separate training speed and efficiency tests. The speed column measures training throughput on a Mac with roughly 46M-parameter configurations. Lower loss and lower rank sums are better. Each top-three finish earned a point, including ties at the cutoff. [All eight models and their scores](../training/results/eight-architecture-comparison.csv)
 
-PocketGPT’s base model trained on about **300 million tokens** before fine-tuning. The published script covers that base run. The eight-architecture comparison used separate training runs, and its runner depends on local experiment archives. [Base training script](https://github.com/mmm1712/Local_AI_esp32/blob/main/training/pocketlm/training/train_friend_base_30m_v2_300m_v1.py) · [Base configuration](https://github.com/mmm1712/Local_AI_esp32/blob/main/training/base_v2_config.json)
+The eight-architecture runner depends on local experiment archives. The touchscreen model has its own training history, starting with about **300 million pretraining tokens**. [Touchscreen training history and checkpoints](xiao-training-history.md)

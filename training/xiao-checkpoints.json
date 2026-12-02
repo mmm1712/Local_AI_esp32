@@ -1,0 +1,71 @@
+{
+  "format": "PyTorch tensor-only state dictionary (FP32)",
+  "unique_parameters": 30460864,
+  "tokenizer": {
+    "file": "tokenizer.model",
+    "vocabulary_size": 6144,
+    "sha256": "f69c28100e42ffd8e72d69ac54aac1eee3d391893bcb6b69ed0960bd5ee1bdb6"
+  },
+  "checkpoints": [
+    {
+      "stage": "pretrain-300m",
+      "file": "pocketgpt-300m-base.pt",
+      "bytes": 132889309,
+      "sha256": "e3052dddde6e9e699fa20b7856e9ba2b3700c701f72d21bb2090c917fb9b92b1",
+      "source_artifact_sha256": "2cf3a7eb6a2ed8026fb98cec0da4895762ce8d9590f4108c30efa682d8c7c20f"
+    },
+    {
+      "stage": "targeted-fine-tuning",
+      "file": "pocketgpt-tied30m-final.pt",
+      "bytes": 132889841,
+      "sha256": "9033912f3ea215d2bc633440f4fd7c8f99c76a6c7c630bca8b763103fce46bd1",
+      "source_artifact_sha256": "ade4f45957136c391cc6cce3cdebea18d07f4a5a52c5a7983c8d3d0239655c01"
+    },
+    {
+      "stage": "chat-warmup",
+      "file": "pocketgpt-chat-warmup.pt",
+      "bytes": 121879291,
+      "sha256": "b9a1e4aa8e3558365525729ac4fc7c05c4ee79191c2bde6599d662e326d0ef6b",
+      "source_artifact_sha256": "01db8b30067d63489b6f0929b3f0f8464137766b55b0176ddcd2956b5ce3dec4"
+    },
+    {
+      "stage": "xiao-full-precision",
+      "file": "pocketgpt-xiao-full-precision.pt",
+      "bytes": 121880283,
+      "sha256": "98c9162b4c891b96a9c6eb7ba06b69147f97269e25a0fbc1eb81b4da589dd22c",
+      "source_artifact_sha256": "21795e3fca1254d2e0a1deb5d9da2cdc4c1a316ec6178e8097a4698a52b31f88"
+    }
+  ],
+  "historical_pretraining_milestones": [
+    {
+      "updates": 0,
+      "tokens": 0,
+      "published_weights": false,
+      "source_artifact_sha256": "3814b974b3b539a083254b7c03c1cd286172f36c39601617a2a1965fd2c93b52"
+    },
+    {
+      "updates": 9766,
+      "tokens": 50001920,
+      "published_weights": false,
+      "source_artifact_sha256": "624c650d5fda9ba40c013e9e10fe8a953615c25b08267c4620e37767032d12fa"
+    },
+    {
+      "updates": 19532,
+      "tokens": 100003840,
+      "published_weights": false,
+      "source_artifact_sha256": "b835cb2040685642fc755785e75c34a911f13fb5989deced2d3a9ab2e6dc7191"
+    },
+    {
+      "updates": 39063,
+      "tokens": 200002560,
+      "published_weights": false,
+      "source_artifact_sha256": "bc441941ab6b72b305d01523ffb1551d7a17c4637d8c816bf4342c8667af658f"
+    },
+    {
+      "updates": 58594,
+      "tokens": 300001280,
+      "file": "pocketgpt-300m-base.pt",
+      "source_artifact_sha256": "2cf3a7eb6a2ed8026fb98cec0da4895762ce8d9590f4108c30efa682d8c7c20f"
+    }
+  ]
+}
