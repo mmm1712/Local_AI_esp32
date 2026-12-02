@@ -175,7 +175,11 @@ static void boot_model() {
         Serial.println("PG BOOT psram_ready");
         struct stat info{};
         if (stat(payloadFile,&info)) {
-            set_boot_state(errno==ENOENT?"needs_provision":"sd_read","Preparing model...");
+            if (errno==ENOENT) {
+                set_boot_state("needs_provision","Copy PocketGPT-q3-e368e961.bin to microSD, then restart.");
+            } else {
+                set_boot_state("sd_read","Cannot read microSD. Check the card.");
+            }
         } else if (!load_payload_from_card()) {
             set_boot_state("payload_digest","Model file check failed");
         } else {
