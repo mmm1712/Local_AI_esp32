@@ -18,6 +18,8 @@
 #include "split_layout.h"
 #include "canonical_input.h"
 #include "round_chat.h"
+#include "card_installer.h"
+#include "pocketgpt_revision.h"
 #include "tokenizer_runtime.h"
 extern "C" esp_err_t __wrap_nvs_flash_init() { return ESP_OK; }
 
@@ -40,7 +42,7 @@ static size_t bootReadBytes=0;
 static unsigned sdReads=0;
 static constexpr char payloadFile[]="/sd/PocketGPT-q3-e368e961.bin";
 static constexpr char stagingFile[]="/sd/PocketGPT-q3-e368e961.part";
-static constexpr char tokenizerFolder[]="/pocketgpt_xiao_told191130_v1/";
+static constexpr char tokenizerFolder[]="/pocketgpt_xiao_told191130_v1";
 static constexpr Asset tokenizerFiles[]={
     {"tokenizer_normalizer.bin",240019,"246254fee612530d7839af9c08943b83c48f4108dbf0f1990697c0eb017e147b"},
     {"tokenizer_encoder.bin",67147,"2c63866cd1f175ad4cefb216eafc26d44140854d89ede1303b754439352f1988"},
@@ -133,7 +135,7 @@ static bool load_tokenizer() {
     File assets[3];
     for (unsigned i=0;i<3;i++) {
         char name[112], vfs[116];
-        std::snprintf(name,sizeof(name),"%s%s",tokenizerFolder,tokenizerFiles[i].filename);
+        std::snprintf(name,sizeof(name),"%s/%s",tokenizerFolder,tokenizerFiles[i].filename);
         std::snprintf(vfs,sizeof(vfs),"/sd%s",name);
         if (!file_matches(vfs,tokenizerFiles[i])) return false;
         assets[i]=SD.open(name,FILE_READ);
@@ -146,9 +148,9 @@ static void set_boot_state(const char* state,const char* screen) {
     if (boardReady) lcdchat::setStatus(screen,cfg!=nullptr);
 }
 static void identify() {
-    Serial.printf("PG UI v=flash-psram-round board_ok=%u state=%s ready=%u lcd=%u touch_i2c=%u sd_mounted=%u boot_us=%llu loaded_bytes=%zu psram_free=%u heap_free=%u requests=%u\n",
+    Serial.printf("PG UI v=flash-psram-round board_ok=%u state=%s ready=%u lcd=%u touch_i2c=%u sd_mounted=%u boot_us=%llu loaded_bytes=%zu psram_free=%u heap_free=%u requests=%u card_protocol=1 build=%s\n",
         boardReady,bootState,cfg!=nullptr,boardReady,lcdchat::controllerDetected(),mounted,
-        bootMicros,bootReadBytes,ESP.getFreePsram(),ESP.getFreeHeap(),requests);
+        bootMicros,bootReadBytes,ESP.getFreePsram(),ESP.getFreeHeap(),requests,POCKETGPT_REVISION);
 }
 static void boot_model() {
     const uint64_t start=usec();
@@ -336,9 +338,45 @@ void submit_question(const char* text,const char* source) {
     Serial.println();
     Serial.printf("PG TEXT %s\n",decoded);
 }
+static void install_card_file(unsigned index) {
+    const Asset payload{payloadFile, splitBytes, splitSha};
+    const Asset& asset = index == 3 ? payload : tokenizerFiles[index];
+    char path[128];
+    if (index == 3) std::snprintf(path, sizeof(path), "%s", payloadFile);
+    else std::snprintf(path, sizeof(path), "/sd%s/%s", tokenizerFolder, asset.filename);
+    if (!card()) { Serial.println("PG ERR sd_missing"); return; }
+    const char* error = nullptr;
+    if (index < 3 && !SD.exists(tokenizerFolder) && !SD.mkdir(tokenizerFolder)) {
+        error = "card-directory";
+    } else {
+        const auto oldTimeout = Serial.getTimeout();
+        Serial.setTimeout(10000);
+        error = card_installer::store(path, asset, transferBuffer, 4096, file_matches,
+            [index](unsigned offset, uint8_t* data, unsigned count) {
+                Serial.printf("PG CARD NEED %u %u %u\n", index, offset, count);
+                Serial.flush();
+                return Serial.readBytes(reinterpret_cast<char*>(data), count) == count;
+            });
+        Serial.setTimeout(oldTimeout);
+    }
+    close_card();
+    if (error) Serial.printf("PG ERR card %u %s\n", index, error);
+    else Serial.printf("PG CARD OK %u\n", index);
+}
+
 static void process(char* line) {
     if (!std::strcmp(line,"!status")) {identify();return;}
     if (!boardReady) {Serial.println("PG ERR device");return;}
+    if (!std::strcmp(line, "!card-boot")) {
+        cfg = nullptr;
+        pocketlm::tokenizer_runtime_free(&tokenizer);
+        boot_model();
+        return;
+    }
+    if (!std::strncmp(line, "!card ", 6) && line[6] >= '0' && line[6] <= '3' && !line[7]) {
+        install_card_file(unsigned(line[6] - '0'));
+        return;
+    }
     if (!std::strcmp(line,"!provision")) {
         if (!provision_payload()) {Serial.println("PG ERR provision");return;}
         Serial.println("PG STORED /PocketGPT-q3-e368e961.bin");

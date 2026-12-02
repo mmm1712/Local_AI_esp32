@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#172c26">
+<title>Install PocketGPT · XIAO touchscreen</title>
+<link rel="stylesheet" href="./style.css">
+</head>
+<body>
+<main>
+  <header><a href="https://github.com/mmm1712/Local_AI_esp32">PocketGPT</a><span>XIAO touchscreen</span></header>
+  <div class="layout">
+    <figure><img src="./xiao.jpg" alt="PocketGPT answering a question on the round XIAO touchscreen"><figcaption>Marina’s XIAO ESP32-S3 running PocketGPT offline.</figcaption></figure>
+    <section aria-labelledby="title">
+      <h1 id="title">Install PocketGPT</h1>
+      <p class="intro">Connect the XIAO and round display with a USB data cable. Insert a FAT32 microSD card and close any serial monitors.</p>
+      <p id="revision"></p>
+      <label class="consent"><input type="checkbox" id="confirm"> <span>I’m using a Seeed XIAO ESP32-S3 with 8 MB flash and 8 MB PSRAM. Install will replace its firmware and model.</span></label>
+      <div class="actions"><button id="install" disabled>Install PocketGPT</button><button id="resume" class="secondary" disabled>Finish card setup</button></div>
+      <button id="test" class="link-button" disabled>Test an installed board</button>
+      <div class="status" role="status" aria-live="polite"><p id="status">Loading release…</p><progress id="progress" max="100" hidden aria-label="Installation progress"></progress></div>
+      <p class="help">Setup needs a desktop browser with Web Serial, such as Chrome or Edge. The board works offline after installation.</p>
+    </section>
+  </div>
+  <section id="report" hidden><h2>Board results</h2><p id="summary"></p><ol id="replies"></ol>
+    <div class="actions"><button id="benchmark" class="secondary">Run recorded prompts</button><button id="save" class="link-button">Save test report</button></div></section>
+  <footer><a href="https://github.com/mmm1712/Local_AI_esp32">Project source</a><a href="./ATTRIBUTION.md">Model credits</a><a href="./MODEL_LICENSE">Model license</a><a href="./firmware-notices.html">Firmware notices</a></footer>
+</main><script type="module" src="./app.mjs"></script>
+</body></html>

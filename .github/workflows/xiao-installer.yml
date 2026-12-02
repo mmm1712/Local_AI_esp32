@@ -1,0 +1,102 @@
+name: Build XIAO browser installer
+on:
+  pull_request:
+    paths: &installer_paths
+      - ".github/workflows/xiao-installer.yml"
+      - "installer/**"
+      - "xiao_ai/keyboard_interfaces/xiao_flash_psram/**"
+      - "xiao_ai/demo_assets/**"
+      - "xiao_ai/recorded_results/flash-psram-touchscreen/benchmark.json"
+      - "tools/*xiao*.py"
+      - "tests/*installer*"
+      - "release/xiao-firmware-distribution/**"
+      - "LICENSE"
+      - "xiao_ai/keyboard_interfaces/*NOTICES*"
+      - "xiao_ai/keyboard_interfaces/xiao_network/src/display/**/license.txt"
+  push:
+    branches: ["**"]
+    tags: ["installer-*"]
+    paths: *installer_paths
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    if: github.event_name != 'push' || github.ref_type == 'tag' || github.event.repository.fork
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Test host tools
+        run: |
+          uv run --no-project python -B -m unittest discover -s tests
+          node --test tests/installer*.mjs
+          c++ -std=c++17 -Wall -Wextra -Werror tests/installer_card.cpp -o "$RUNNER_TEMP/check-card"
+          "$RUNNER_TEMP/check-card"
+      - name: Prepare PlatformIO and the pinned compiler
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(uname -m)" = arm64
+          uv venv --python 3.12 "$RUNNER_TEMP/pocketgpt-env"
+          uv pip install --python "$RUNNER_TEMP/pocketgpt-env/bin/python" platformio==6.1.19 esptool==4.11.0
+          echo "$RUNNER_TEMP/pocketgpt-env/bin" >> "$GITHUB_PATH"
+          cd "$RUNNER_TEMP"
+          curl -fLsS --retry 3 -o gcc16.tar.xz https://github.com/espressif/crosstool-NG/releases/download/esp-16.1.0_20260609/xtensa-esp-elf-16.1.0_20260609-aarch64-apple-darwin.tar.xz
+          echo 'be4eb81c12c9bbf6ead79c758bfa81b8e6ec9a695372f946ac924c70c32f273d  gcc16.tar.xz' | shasum -a 256 -c -
+          tar -xf gcc16.tar.xz
+          "$RUNNER_TEMP/pocketgpt-env/bin/python" - <<'PY'
+          import json
+          from pathlib import Path
+          p = Path("xtensa-esp-elf/package.json")
+          config = json.loads(p.read_text())
+          config.update(name="toolchain-xtensa-esp-elf", version="16.1.0+20260609")
+          p.write_text(json.dumps(config))
+          PY
+          echo "POCKETGPT_GCC16_PACKAGE=$RUNNER_TEMP/xtensa-esp-elf" >> "$GITHUB_ENV"
+      - name: Build and package this revision
+        shell: bash
+        run: |
+          set -euo pipefail
+          project=xiao_ai/keyboard_interfaces/xiao_flash_psram
+          pio run -d "$project" -e xiao_flash_psram
+          npm install --prefix "$RUNNER_TEMP/browser" --ignore-scripts --no-audit --no-fund esptool-js@0.7.1 playwright@1.55.0
+          args=(--build-dir "$project/.pio/build/xiao_flash_psram"
+                --npm-modules "$RUNNER_TEMP/browser/node_modules"
+                --revision "$(git rev-parse HEAD)" --output "$RUNNER_TEMP/installer-site")
+          if [[ "$GITHUB_REF" == refs/tags/installer-* ]]; then
+            args+=(--distribution-materials release/xiao-firmware-distribution)
+          fi
+          python tools/build_xiao_installer.py "${args[@]}"
+      - name: Exercise the packaged installer with simulated USB in Chromium
+        run: |
+          "$RUNNER_TEMP/browser/node_modules/.bin/playwright" install chromium
+          NODE_PATH="$RUNNER_TEMP/browser/node_modules" node tests/installer_browser.cjs "$RUNNER_TEMP/installer-site"
+      - name: Upload the verified build manifest
+        uses: actions/upload-artifact@v4
+        with:
+          name: pocketgpt-installer-manifest
+          path: ${{ runner.temp }}/installer-site/release.json
+      - uses: actions/upload-pages-artifact@v3
+        if: startsWith(github.ref, 'refs/tags/installer-')
+        with:
+          path: ${{ runner.temp }}/installer-site
+
+  publish:
+    if: startsWith(github.ref, 'refs/tags/installer-')
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.publish.outputs.page_url }}
+    steps:
+      - id: publish
+        uses: actions/deploy-pages@v4
