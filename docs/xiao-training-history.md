@@ -14,7 +14,7 @@ Training started from random weights. The model learned to predict the next toke
 | 200M | 39,063 | 200,002,560 | 2.092 | Original file unavailable |
 | 300M | 58,594 | 300,001,280 | 1.999 | `pocketgpt-300m-base.pt` |
 
-Lower loss means the model predicted the held-out text better. The original run has no recorded 10M milestone. The earlier rows come from the historical evaluation log and have their original file hashes in the [checkpoint manifest](../training/xiao-checkpoints.json).
+Lower loss means the model predicted the held-out text better. The video’s 10M example came from a later replay of the original recipe. It used 10,004,480 training tokens. The rows above come from the original run, and their file hashes are in the [checkpoint manifest](../training/xiao-checkpoints.json).
 
 ## Fine-tuning
 

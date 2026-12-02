@@ -48,6 +48,8 @@ The demo runs PocketGPT, a 30M-parameter Transformer. At startup, the board read
 
 On the filmed XIAO, time per generated text token fell from **1.31 s to 0.89 s**, or about **32%**. The new build reached **1.12 tokens/s** with display updates. The two builds used the same checkpoint with different weight formats. Each ran the same three prompts twice. Timing starts after the prompt is processed. [Measured runs](../xiao_ai/recorded_results/flash-psram-touchscreen/benchmark.json)
 
+The video also shows earlier firmware experiments that processed input tokens in batches or cached matrices read from microSD. The final touchscreen build uses the memory layout and timings described above.
+
 For the larger ESP32-S3 DevKit, use its own firmware and model package. [DevKit setup](https://github.com/mmm1712/Local_AI_esp32/blob/main/docs/ASSETS.md#devkit)
 
 ## See the eight-architecture results
