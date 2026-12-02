@@ -46,6 +46,14 @@ This guide shows how to build the round touchscreen firmware using the same Pock
 
 4. **Try a reply.** Insert the card, reset the board, type `hello` and tap **GO**. The filmed build replied `Hi.`. If the screen asks you to copy the model, put `PocketGPT-q3-e368e961.bin` at the root of the microSD card and reset. To check model startup over USB, run `python -m serial.tools.miniterm "$POCKETGPT_PORT" 115200` and reset. It should report `state=ready ready=1`.
 
+   To test a reply over USB, close the serial monitor and run this from the repository root in the environment from step 1.
+
+   ```sh
+   python tools/serial_test.py --board xiao --port "$POCKETGPT_PORT"
+   ```
+
+   The test waits for the model, sends `hello`, and prints the reply. It exits with an error if the board times out or returns no text. Each run saves the serial transcript and a pass/fail JSON result under `serial-results/xiao-*`.
+
 On the same XIAO, generation went from **1.31 s to 0.89 s per token**, a **32% reduction**. The faster build reached **1.12 tokens/s** with screen updates. [Measured runs](../xiao_ai/recorded_results/flash-psram-touchscreen/benchmark.json)
 
 For the larger ESP32-S3 DevKit, use its own firmware and model package. [DevKit setup](https://github.com/mmm1712/Local_AI_esp32/blob/main/docs/ASSETS.md#devkit)

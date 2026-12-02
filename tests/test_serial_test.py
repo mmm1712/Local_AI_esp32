@@ -39,6 +39,9 @@ class FakeSerial:
     def flush(self):
         pass
 
+    def reset_input_buffer(self):
+        pass
+
     def close(self):
         self.closed = True
 
@@ -121,6 +124,70 @@ class SerialTests(unittest.TestCase):
         self.assertEqual(self.serial.writes, [])
         self.assertTrue(self.serial.closed)
         self.assertFalse((self.output / 'results.json').exists())
+
+
+class XiaoSerialTests(unittest.TestCase):
+    status = b'PG UI v=flash-psram-round board_ok=1 state=ready ready=1 sd_mounted=0\r\n'
+    echo = b'PG INPUT source=serial hello\r\n'
+    answer = b'PG UI ANSWER prefill_us=123 total_us=456 ids=45,67,6\r\n'
+
+    def run_cli(self, chunks):
+        self.port = FakeSerial(chunks)
+        argv = ['serial_test.py', '--board', 'xiao', '--port', 'MOCK', '--output', str(self.output)]
+        with patch.dict(sys.modules, {'serial': types.SimpleNamespace(Serial=lambda: self.port)}), \
+             patch.object(sys, 'argv', argv), contextlib.redirect_stdout(io.StringIO()):
+            module.main()
+
+    def setUp(self):
+        work = tempfile.TemporaryDirectory()
+        self.addCleanup(work.cleanup)
+        self.output = Path(work.name) / 'results'
+
+    def result(self):
+        result, = json.loads((self.output / 'results.json').read_text())
+        return result
+
+    def test_fragmented_status_and_reply(self):
+        reply = self.echo + self.answer + b'PG TEXT Good to see you.\r\n'
+        self.run_cli([self.status[:17], self.status[17:],
+                      reply[:8], reply[8:-2], reply[-2:-1], reply[-1:]])
+        self.assertEqual(self.port.writes, [b'!status\n', b'hello\n'])
+        self.assertEqual((self.output / 'hello.txt').read_bytes(), reply)
+        self.assertEqual(self.result()['reply'], 'Good to see you.')
+        self.assertTrue(self.result()['ok'])
+        self.assertTrue(self.port.closed)
+
+    def test_unready_status_never_sends_hello(self):
+        self.run_failure([self.status.replace(b'state=ready ready=1', b'state=tokenizer ready=0')], 'tokenizer')
+        self.assertEqual(self.port.writes, [b'!status\n'])
+
+    def run_failure(self, chunks, expected):
+        with self.assertRaisesRegex((RuntimeError, TimeoutError), expected):
+            self.run_cli(chunks)
+        self.assertFalse(self.result()['ok'])
+        self.assertTrue(self.port.closed)
+
+    def test_stale_or_touch_reply_does_not_pass(self):
+        stale = b'PG INPUT source=touch hello\n' + self.answer + b'PG TEXT Old.\n'
+        self.run_failure([self.status, stale + self.echo + b'PG ERR generation\n'], 'PG ERR generation')
+
+    def test_nonempty_reply_requires_stats(self):
+        self.run_failure([self.status, self.echo + b'PG TEXT Hi.\n'], 'Incomplete')
+
+    def test_empty_text_is_a_failure(self):
+        self.run_failure([self.status, self.echo + self.answer + b'PG TEXT  \n'], 'empty')
+
+    def test_special_token_only_is_a_failure(self):
+        self.run_failure([self.status, self.echo + b'PG UI ANSWER ids=6\n'], 'no generated text tokens')
+
+    def test_input_error_is_reported(self):
+        self.run_failure([self.status, self.echo + b'PG UI INPUT_ERROR\n'], 'INPUT_ERROR')
+
+    def test_timeout_keeps_partial_transcript(self):
+        chunk = b'PG UI v=flash'
+        with patch.object(module.time, 'monotonic', side_effect=[0, 0, 1, 61, 62]):
+            self.run_failure([chunk], 'Timed out')
+        self.assertEqual((self.output / 'boot.txt').read_bytes(), chunk)
 
 
 if __name__ == '__main__':
