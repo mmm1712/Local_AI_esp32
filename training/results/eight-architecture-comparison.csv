@@ -1,0 +1,9 @@
+architecture,number_lookup_pairs_correct_out_of_768,two_fact_pairs_correct_out_of_256,metal_training_target_tokens_per_second_approx_46m,conversation_after_hello_correct_out_of_30,pilot_next_token_loss,pilot_blimp_correct_out_of_134,pilot_ewok_context_decisions_correct_out_of_110,pilot_piqa_correct_out_of_128,matched_training_text_loss,twenty_second_training_loss,10m_language_rank_sum,video_total_points
+Transformer GQA,768,8,3319,1,6.858,69,51,64,8.068,6.311,16,9
+Shared Transformer,768,6,2912,0,7.576,65,60,58,8.042,6.442,44,5
+GRU,732,20,303,0,6.957,73,55,60,8.451,6.758,30,5
+GRU with Local Attention,768,15,370,1,6.955,66,54,60,8.203,7.042,46,3
+Mamba-1,4,2,361,1,6.817,64,51,59,8.215,7.614,24,3
+RWKV-7,0,15,227,1,6.903,68,54,62,17.446,16.578,37,4
+Gated DeltaNet,11,254,230,1,7.058,77,57,60,10.766,9.819,32,4
+Causal TCN,31,2,4488,1,7.095,67,55,61,7.978,6.916,50,5

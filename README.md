@@ -6,6 +6,8 @@ A language model trained from scratch and running offline on an ESP32-S3. Use a 
 
 [Watch the project video](https://youtu.be/LgCNVUndTH8) · [Hardware on Amazon](https://amzn.to/4B00LyJ)
 
+[Round XIAO touchscreen demo with flash and PSRAM](docs/xiao-touchscreen-demo.md)
+
 ## Run PocketGPT
 
 **The trained weights and tokenizer are available. No training or API key is needed.** Download the source, build the firmware and install the matching model package using the guide for your board:

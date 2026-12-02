@@ -1,0 +1,84 @@
+{
+  "measurement_date": "2026-11-26",
+  "board": "Seeed XIAO ESP32-S3, 8 MB flash, 8 MB PSRAM, Seeed Round Display",
+  "checkpoint": "TOLD_191130",
+  "filmed_application_sha256": "4d72bc6c8297b022a5cfa567707548b365e726918780877c556dccd81f135deb",
+  "filmed_partition_table_sha256": "b7152dbbf4d1f62cd57f3a868275aad30b44455b42edcf303d59c92f44b534f3",
+  "files_sha256": {
+    "flash/model.bin": "d3c9a97e0d96aa7e60f85d7bb427a9eb9cdbccf219a04461f018d57d303ae798",
+    "microsd/PocketGPT-q3-e368e961.bin": "e368e961b53a4e340e0629b48dfebf414008557df93cd4d4851d980f9a9ba7ff",
+    "microsd/pocketgpt_xiao_told191130_v1/tokenizer_normalizer.bin": "246254fee612530d7839af9c08943b83c48f4108dbf0f1990697c0eb017e147b",
+    "microsd/pocketgpt_xiao_told191130_v1/tokenizer_encoder.bin": "2c63866cd1f175ad4cefb216eafc26d44140854d89ede1303b754439352f1988",
+    "microsd/pocketgpt_xiao_told191130_v1/tokenizer_decoder.bin": "c191cee4ecb51feb9f3b33df831614787b4e3b4cbda9e058d605cc51f4463d84"
+  },
+  "method": "Two repeats per prompt on the filmed XIAO. USB key coordinates use the touchscreen keyboard handler. Post-prefill wall time includes end selection and text rendering. The denominator counts generated text tokens.",
+  "previous_working_app": {
+    "runs": 6,
+    "text_tokens": 48,
+    "total_generation_seconds": 63.1154,
+    "seconds_per_token": 1.3149041666666668
+  },
+  "split_q3_touchscreen_app": {
+    "runs": 6,
+    "text_tokens": 48,
+    "total_generation_microseconds": 42913057,
+    "seconds_per_token": 0.8940220208333334,
+    "tokens_per_second": 1.118540680986675,
+    "observations": [
+      {
+        "prompt": "hello",
+        "text": "Hi.",
+        "text_tokens": 3,
+        "prefill_us": 3203267,
+        "generation_us_including_lcd": 2687936,
+        "ready_us": 5902509,
+        "sd_reads": 0
+      },
+      {
+        "prompt": "how are you?",
+        "text": "I'm good, thanks for asking! How about you?",
+        "text_tokens": 14,
+        "prefill_us": 4815847,
+        "generation_us_including_lcd": 12514623,
+        "ready_us": 17342420,
+        "sd_reads": 0
+      },
+      {
+        "prompt": "what can you do?",
+        "text": "I can chat and answer.",
+        "text_tokens": 7,
+        "prefill_us": 5624790,
+        "generation_us_including_lcd": 6253972,
+        "ready_us": 11891173,
+        "sd_reads": 0
+      },
+      {
+        "prompt": "what can you do?",
+        "text": "I can chat and answer.",
+        "text_tokens": 7,
+        "prefill_us": 5624789,
+        "generation_us_including_lcd": 6253972,
+        "ready_us": 11891172,
+        "sd_reads": 0
+      },
+      {
+        "prompt": "how are you?",
+        "text": "I'm good, thanks for asking! How about you?",
+        "text_tokens": 14,
+        "prefill_us": 4815879,
+        "generation_us_including_lcd": 12514621,
+        "ready_us": 17342405,
+        "sd_reads": 0
+      },
+      {
+        "prompt": "hello",
+        "text": "Hi.",
+        "text_tokens": 3,
+        "prefill_us": 3203269,
+        "generation_us_including_lcd": 2687933,
+        "ready_us": 5902485,
+        "sd_reads": 0
+      }
+    ]
+  }
+}
