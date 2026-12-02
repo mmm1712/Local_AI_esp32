@@ -1,4 +1,4 @@
-# PocketGPT on the XIAO Round Touchscreen
+# PocketGPT for XIAO — Version 2
 
 - [Run the touchscreen demo](#run-the-touchscreen-demo)
 - [See the eight-architecture results](#see-the-eight-architecture-results)

@@ -6,7 +6,7 @@ A language model trained from scratch and running offline on an ESP32-S3. Use a 
 
 [Watch the project video](https://youtu.be/LgCNVUndTH8) · [Hardware on Amazon](https://amzn.to/4B00LyJ)
 
-[Round XIAO touchscreen demo with flash and PSRAM](docs/xiao-touchscreen-demo.md)
+[PocketGPT for XIAO — Version 2](docs/xiao-touchscreen-demo.md)
 
 ## Run PocketGPT
 
