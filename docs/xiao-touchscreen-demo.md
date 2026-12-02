@@ -8,9 +8,9 @@
 
 Use a **Seeed XIAO ESP32-S3 with 8 MB flash and 8 MB PSRAM**, a **Seeed Round Display**, a FAT32 microSD card and a USB data cable. [Display assembly](https://wiki.seeedstudio.com/get_start_round_display/)
 
-The demo runs PocketGPT, a 30M-parameter Transformer. At startup, the board reads the tokenizer from microSD and copies part of the model into PSRAM. It generates replies from flash and PSRAM. The filmed firmware was locked to one board. The source here builds for compatible boards using the same model files. [Firmware source](../xiao_ai/keyboard_interfaces/xiao_flash_psram/) · [Filmed build and measurements](../xiao_ai/recorded_results/flash-psram-touchscreen/benchmark.json)
+This guide shows how to build the round touchscreen firmware using the same PocketGPT model files as the video. [Firmware source](../xiao_ai/keyboard_interfaces/xiao_flash_psram/)
 
-1. **Set up the tools.** Open a terminal in the downloaded folder or at the root of the checkout. The build steps were checked on a Mac with Apple Silicon. Run these commands, complete the GCC 16 setup in the same terminal, and return here. [GCC 16 setup](TOOLCHAIN.md)
+1. **Set up the tools.** Open Terminal in the repository folder that contains `xiao_ai/`. These steps were tested on an Apple Silicon Mac. Run these commands, complete the GCC 16 setup in the same terminal, and return here. [GCC 16 setup](TOOLCHAIN.md)
 
    ```sh
    export POCKETGPT_REPO="$PWD"
@@ -46,18 +46,10 @@ The demo runs PocketGPT, a 30M-parameter Transformer. At startup, the board read
 
 4. **Try a reply.** Insert the card, reset the board, type `hello` and tap **GO**. The filmed build replied `Hi.`. If the screen asks you to copy the model, put `PocketGPT-q3-e368e961.bin` at the root of the microSD card and reset. To check model startup over USB, run `python -m serial.tools.miniterm "$POCKETGPT_PORT" 115200` and reset. It should report `state=ready ready=1`.
 
-On the filmed XIAO, time per generated text token fell from **1.31 s to 0.89 s**, or about **32%**. The new build reached **1.12 tokens/s** with display updates. The two builds used the same checkpoint with different weight formats. Each ran the same three prompts twice. Timing starts after the prompt is processed. [Measured runs](../xiao_ai/recorded_results/flash-psram-touchscreen/benchmark.json)
-
-The video also shows earlier firmware experiments that processed input tokens in batches or cached matrices read from microSD. The final touchscreen build uses the memory layout and timings described above.
+On the same XIAO, generation went from **1.31 s to 0.89 s per token**, a **32% reduction**. The faster build reached **1.12 tokens/s** with screen updates. [Measured runs](../xiao_ai/recorded_results/flash-psram-touchscreen/benchmark.json)
 
 For the larger ESP32-S3 DevKit, use its own firmware and model package. [DevKit setup](https://github.com/mmm1712/Local_AI_esp32/blob/main/docs/ASSETS.md#devkit)
 
 ## See the eight-architecture results
 
-I trained eight separate models to **10 million training targets each**, with 9 million from general text and 1 million from dialogue. A training target is a token the model learns to predict. All eight used the same data, starting with a 128-step pilot, and the same SentencePiece BPE tokenizer. Its vocabulary has **6,144 entries**, including markers for who spoke and where a reply ended. [Tokenizer settings and training code](https://github.com/mmm1712/Local_AI_esp32/blob/main/training/pocketlm/tokenizer/train_tokenizer_candidates.py)
-
-The general text came from [FineWeb-Edu](https://huggingface.co/datasets/HuggingFaceFW/fineweb-edu) and [TinyStories](https://huggingface.co/datasets/roneneldan/TinyStories). Dialogue came mostly from [SODA](https://huggingface.co/datasets/allenai/soda), with smaller amounts from [OASST1](https://huggingface.co/datasets/OpenAssistant/oasst1), [UltraChat](https://huggingface.co/datasets/HuggingFaceH4/ultrachat_200k) and [smol-smoltalk](https://huggingface.co/datasets/HuggingFaceTB/smol-smoltalk).
-
-The video’s 11 scoring criteria span the pilot tests, the language results at 10 million targets, and separate training speed and efficiency tests. The speed column measures training throughput on a Mac with roughly 46M-parameter configurations. Lower loss and lower rank sums are better. Each top-three finish earned a point, including ties at the cutoff. [All eight models and their scores](../training/results/eight-architecture-comparison.csv)
-
-The eight-architecture runner depends on local experiment archives. The touchscreen model has its own training history, starting with about **300 million pretraining tokens**. [Touchscreen training history and checkpoints](xiao-training-history.md)
+I trained eight architectures on the same data for 10 million tokens each. Transformer GQA led the overall comparison with 9 points across 11 criteria. I trained the touchscreen model in a separate run. [See the architecture scores](../training/results/eight-architecture-comparison.csv) · [How I trained the touchscreen model](xiao-training-history.md)
