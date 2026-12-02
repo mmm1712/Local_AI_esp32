@@ -45,7 +45,6 @@ __attribute__((always_inline)) inline void expand_byte(std::uint8_t packed, std:
 }
 
 inline void expand_group(const std::uint8_t* packed, GroupScratch& scratch) {
-    // Emit four naturally aligned halfwords per iteration with the size-tuned XIAO compiler.
     for (std::size_t i = 0; i < kGroup / 2; i += 4) {
         std::int8_t* dst = scratch.values + 2 * i;
         expand_byte(packed[i], dst);
@@ -73,12 +72,10 @@ bool score_packed_row(const std::uint8_t* packed, const std::uint16_t* scales,
 template<pocketgpt_int8_head::Dot dot>
 bool score_repair_row(const std::int8_t* flash_weights, float scale,
                       const Activations& input, float& score) {
-    // The archived repair blob starts four bytes into a 16-byte boundary.
-    // Copying also provides the published S3 loop's final 16-byte read ahead.
     alignas(16) std::int8_t aligned[kWidth + kReadAhead]{};
     std::memcpy(aligned, flash_weights, kWidth);
     return pocketgpt_int8_head::score_row(aligned, input.values, input.scales,
                                          scale, kWidth, kGroup, &score, dot);
 }
 
-} // namespace xiao_int8_head
+}

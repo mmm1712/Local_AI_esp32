@@ -6,10 +6,10 @@
 namespace pilot {
 constexpr int kCols = 25;
 constexpr int kRows = 5;
+constexpr char kReplyPrefix[] = "PG: ";
+constexpr int kReplyPrefixLength = sizeof(kReplyPrefix) - 1;
 struct Frame { char row[kRows][kCols+1]; };
 
-// The original GLCD font contains printable ASCII. Map typographical punctuation, give
-// other complete code points one cell, and never send partial or invalid UTF-8 to TFT.
 inline std::size_t screenText(const char* data, std::size_t bytes, char* out, std::size_t cap) {
     if (!cap) return 0;
     std::size_t written = 0;
@@ -53,8 +53,6 @@ inline bool wordChar(char c) {
 struct WordClock {
     std::uint32_t firstGlyphUs{}, firstWordUs{}, confirmedUs{}, lastLetterUs{};
     std::size_t letters{};
-    // A later token may complete or extend the first word. Retain the instant that
-    // its last letter physically appeared, then confirm with a delimiter or stop.
     void painted(const char* text, bool final, std::uint32_t elapsed) {
         if (*text && !firstGlyphUs) firstGlyphUs = elapsed;
         if (firstWordUs) return;
@@ -76,11 +74,11 @@ struct WordClock {
     }
 };
 
-// Keep the first row and the four newest wrapped rows when a reply outgrows the pane.
 inline void layoutReply(const char* text, Frame& frame) {
     frame = {};
-    char line[kCols+1] = "AI: ";
-    int used = 4, rows = 0;
+    char line[kCols+1];
+    std::memcpy(line, kReplyPrefix, kReplyPrefixLength);
+    int used = kReplyPrefixLength, rows = 0;
     auto flush = [&](int count) {
         if (rows == kRows) {
             std::memmove(frame.row[1], frame.row[2], (kRows-2)*sizeof(frame.row[0]));
@@ -94,7 +92,7 @@ inline void layoutReply(const char* text, Frame& frame) {
             int split = used;
             if (*text != ' ') {
                 while (split > 0 && line[split-1] != ' ') --split;
-                if (!split || (rows == 0 && split == 4)) split = used;
+                if (!split || (rows == 0 && split == kReplyPrefixLength)) split = used;
             }
             int end = split;
             while (end && line[end-1] == ' ') --end;

@@ -698,8 +698,6 @@ bool tokenizer_normalizer_init(
         return false;
     }
 
-    // One allocation permits safe, bounded use as a matrix cache between
-    // successful encoding and the next submission. The file has this same layout.
     normalizer->normalized_blob =
         reinterpret_cast<std::uint8_t*>(normalizer->trie_units) + trie_bytes;
 

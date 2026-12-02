@@ -27,4 +27,4 @@ inline void words(const uint8_t* in, uint32_t* out, unsigned count, const uint16
     }
 }
 
-}  // namespace q3_transcode
+}

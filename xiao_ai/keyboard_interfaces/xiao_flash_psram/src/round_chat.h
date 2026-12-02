@@ -13,6 +13,6 @@ void finishReply(const char* error);
 void updateTouch();
 void tap(int x, int y, const char* source);
 
-} // namespace lcdchat
+}
 
 void submit_question(const char* text, const char* source);

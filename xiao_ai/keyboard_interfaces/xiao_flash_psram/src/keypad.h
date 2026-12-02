@@ -20,4 +20,4 @@ constexpr char key_at(int x, int y, bool numeric) {
     return 0;
 }
 
-} // namespace round_chat
+}

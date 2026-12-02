@@ -7,8 +7,6 @@
 #include "src/layouts.h"
 #include "src/xiao_int8_head.h"
 
-// The common inference path receives the real flash/PSRAM/SD views from its caller.
-// The CPU regression harness supplies the same views and a scalar reference dot.
 extern "C" int pocketgpt_head_dot_s8(const std::int8_t*,const std::int8_t*,std::int32_t*,int);
 void matrix_vector(const MatrixSpec&, const float*, float*);
 bool embedding_row(unsigned, float*);

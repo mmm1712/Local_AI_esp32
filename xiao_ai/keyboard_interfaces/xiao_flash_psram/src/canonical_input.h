@@ -198,4 +198,4 @@ bool final_canonicalize_input(
   return true;
 }
 
-} // namespace
+}

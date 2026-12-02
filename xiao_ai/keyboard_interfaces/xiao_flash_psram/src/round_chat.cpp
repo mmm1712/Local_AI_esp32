@@ -21,7 +21,7 @@ constexpr std::uint16_t BG = TFT_BLACK;
 constexpr std::uint16_t FG = TFT_WHITE;
 constexpr std::uint16_t DIM = 0x8410;
 constexpr std::uint16_t USER = 0xFD9F;
-constexpr std::uint16_t AI = 0x7DFF;
+constexpr std::uint16_t ReplyColor = 0x7DFF;
 constexpr std::uint16_t THINK = 0xB7FF;
 constexpr std::uint16_t ACCENT = 0xA81F;
 constexpr std::uint16_t ERR = TFT_RED;
@@ -182,9 +182,9 @@ void drawConversation() {
     }
 
     reply_y = y;
-    if (thinking) wrapped("AI: ", "thinking...", y, 4, THINK);
+    if (thinking) wrapped(pilot::kReplyPrefix, "thinking...", y, 4, THINK);
     else if (!last_ok) wrapped("", last_reply, y, 4, ERR);
-    else if (last_reply[0]) wrapped("AI: ", last_reply, y, 5, AI);
+    else if (last_reply[0]) wrapped(pilot::kReplyPrefix, last_reply, y, 5, ReplyColor);
     else textAt(84, 55, "say hi :)", DIM);
 }
 
@@ -278,7 +278,7 @@ void paintReply(const char* reply, std::size_t bytes) {
     tft.startWrite();
     tft.fillRect(42, reply_y, 156, 45, BG);
     for (int i = 0; i < pilot::kRows; ++i)
-        if (*frame.row[i]) textAt(44, reply_y + 9*i, frame.row[i], AI);
+        if (*frame.row[i]) textAt(44, reply_y + 9*i, frame.row[i], ReplyColor);
     tft.endWrite();
 }
 
@@ -322,4 +322,4 @@ void updateTouch() {
     touch_down = down;
 }
 
-} // namespace lcdchat
+}

@@ -99,7 +99,6 @@ static void* ext_alloc(size_t n) {
 static bool allocate_split() {
     if (resident && keys && values) return true;
     const unsigned kvBytes=splitModel.depth*context*kvWidth*sizeof(float);
-    // Reserve the contiguous weight block before placing the smaller KV buffers.
     resident=static_cast<uint8_t*>(ext_alloc(splitBytes));
     keys=static_cast<float*>(ext_alloc(kvBytes));
     values=static_cast<float*>(ext_alloc(kvBytes));
@@ -130,7 +129,6 @@ static bool load_payload_from_card() {
     bootReadBytes=offset;
     return ok && check_hash(digest,splitSha);
 }
-// Reuse the original tokenizer assets; check them before the runtime consumes them.
 static bool load_tokenizer() {
     File assets[3];
     for (unsigned i=0;i<3;i++) {

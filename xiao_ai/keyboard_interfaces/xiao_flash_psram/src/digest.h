@@ -6,8 +6,6 @@
 #ifdef SD_PROVISION_DIAGNOSTIC
 #include <tinycrypt/sha256.h>
 
-// TinyCrypt's software compressor is part of the pinned ESP-IDF libbt archive.
-// These functions use scalar word operations and dedicate no device peripheral.
 struct Digest {
     tc_sha256_state_struct state{};
     bool start() { return tc_sha256_init(&state) == 1; }
