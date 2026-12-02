@@ -6,7 +6,7 @@ I trained a 30.46-million-parameter Transformer and ran it offline on a Seeed XI
 - [Follow the training and fine-tuning](docs/xiao-training-history.md)
 - [See the eight-architecture results](training/results/eight-architecture-comparison.csv)
 
-<img src="docs/images/xiao-touchscreen-greeting.jpg" alt="PocketGPT answering “How are you?” on the round XIAO display" width="640">
+<img src="docs/images/xiao-touchscreen-img-3508.jpg" alt="PocketGPT answering “How are you?” on the round XIAO display" width="640">
 
 ## Run it on the round touchscreen
 
