@@ -26,7 +26,35 @@ def check_image(data, limit):
         raise ValueError("Expected an ESP32-S3 image that fits its flash region")
 
 
-def build(build_dir, npm_modules, output, revision):
+def copy_firmware_notices(site, distribution_materials=None):
+    notices = site / "firmware-notices"
+    notices.mkdir()
+    display = ROOT / "xiao_ai/keyboard_interfaces"
+    files = {
+        "project-license.txt": ROOT / "LICENSE",
+        "display-upstream.txt": display / "DISPLAY_UPSTREAM_NOTICES.txt",
+        "display-notices.txt": display / "THIRD_PARTY_NOTICES.txt",
+        "display-license.txt": display / "xiao_network/src/display/license.txt",
+        "font-license.txt": display / "xiao_network/src/display/Fonts/GFXFF/license.txt",
+    }
+    for name, source in files.items():
+        shutil.copyfile(source, notices / name)
+
+    release = notices / "release"
+    if distribution_materials is None:
+        release.mkdir()
+        (release / "README.md").write_text("Local preview. Firmware redistribution materials have not been supplied.\n")
+        return
+    index = distribution_materials / "README.md"
+    if distribution_materials.is_symlink() or any(p.is_symlink() for p in distribution_materials.rglob("*")):
+        raise ValueError("Firmware distribution materials must contain regular files, not links to other paths")
+    if not index.is_file() or not index.read_text().strip():
+        raise ValueError("Supply the reviewed firmware dependency inventory and source/relinking materials "
+                         f"in {distribution_materials} with a README.md index before publishing")
+    shutil.copytree(distribution_materials, release)
+
+
+def build(build_dir, npm_modules, output, revision, distribution_materials=None):
     revision = revision.strip()
     if not re.fullmatch(r"[0-9a-f]{40,64}", revision):
         raise ValueError("Use the full Git commit ID for this firmware build")
@@ -36,6 +64,7 @@ def build(build_dir, npm_modules, output, revision):
     with tempfile.TemporaryDirectory(dir=output.parent) as tmp:
         site = Path(tmp) / "site"
         shutil.copytree(ROOT / "installer", site)
+        copy_firmware_notices(site, distribution_materials)
         assets = site / "assets"
         assets.mkdir()
         shutil.copyfile(ROOT / "docs/images/xiao-touchscreen-img-3508.jpg", site / "xiao.jpg")
@@ -98,5 +127,6 @@ if __name__ == "__main__":
     for option in ("build-dir", "npm-modules", "output"):
         parser.add_argument("--" + option, required=True, type=Path)
     parser.add_argument("--revision", required=True)
+    parser.add_argument("--distribution-materials", type=Path, help="Reviewed notice and source bundle for publication")
     args = parser.parse_args()
-    build(args.build_dir, args.npm_modules, args.output, args.revision)
+    build(args.build_dir, args.npm_modules, args.output, args.revision, args.distribution_materials)

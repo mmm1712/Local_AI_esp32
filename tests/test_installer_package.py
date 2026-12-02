@@ -1,6 +1,7 @@
 import hashlib
 import json
 import struct
+import shutil
 import sys
 import tempfile
 import unittest
@@ -56,8 +57,38 @@ class InstallerPackageTests(unittest.TestCase):
             self.assertEqual(entry["sha256"], hashlib.sha256(data).hexdigest())
         for name in ("xiao.jpg", "vendor/esptool.mjs", "ATTRIBUTION.md", "MODEL_LICENSE"):
             self.assertTrue((self.site / name).is_file())
+        self.assertIn("Local preview", (self.site / "firmware-notices/release/README.md").read_text())
         with self.assertRaises(FileExistsError):
             self.build()
+
+    def test_distribution_requires_an_index_and_includes_reviewed_materials(self):
+        notices = self.work / "reviewed"
+        notices.mkdir()
+        site = self.work / "notice-test"
+        for content in (None, "  "):
+            site.mkdir()
+            if content is not None:
+                (notices / "README.md").write_text(content)
+            with self.assertRaisesRegex(ValueError, "dependency inventory"):
+                pack.copy_firmware_notices(site, notices)
+            shutil.rmtree(site)
+        site.mkdir()
+        (notices / "README.md").write_text("Reviewed dependency inventory for the release")
+        (notices / "source.txt").write_text("Source locations for the release")
+        pack.copy_firmware_notices(site, notices)
+        self.assertEqual((site / "firmware-notices/release/source.txt").read_bytes(),
+                         (notices / "source.txt").read_bytes())
+        self.assertEqual((site / "firmware-notices/project-license.txt").read_bytes(),
+                         (ROOT / "LICENSE").read_bytes())
+
+    def test_distribution_rejects_a_link_outside_the_reviewed_folder(self):
+        notices = self.work / "reviewed"
+        notices.mkdir()
+        (notices / "README.md").write_text("Reviewed dependency inventory for the release")
+        (notices / "linked-file").symlink_to(self.images / "firmware.bin")
+        with self.assertRaisesRegex(ValueError, "links"):
+            pack.build(self.images, self.modules, self.site, self.revision, notices)
+        self.assertFalse(self.site.exists())
 
     def test_mismatched_or_oversize_app_leaves_no_output(self):
         (self.images / "firmware.bin").write_bytes((self.images / "bootloader.bin").read_bytes())

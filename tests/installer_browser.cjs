@@ -22,9 +22,14 @@ async function check(site) {
     browser = await chromium.launch({ headless: true });
     const page = await browser.newPage();
     await page.addInitScript(createSimulatedPort, release);
+    // Exercise the shipped Transport, including its DTR/RTS handling. Only ROM
+    // and stub-loader commands are simulated.
+    await page.route("**/vendor/esptool.mjs?real", route => route.fulfill({
+      contentType: "text/javascript", path: path.join(site, "vendor/esptool.mjs"),
+    }));
     await page.route("**/vendor/esptool.mjs", route => route.fulfill({
       contentType: "text/javascript", body: `
-        export class Transport { async disconnect() {} }
+        export { Transport } from "./esptool.mjs?real";
         export class ESPLoader {
           chip = {CHIP_NAME: "ESP32-S3", getChipFeatures: async () => ["Embedded PSRAM 8MB"]};
           async main() {}
@@ -42,7 +47,6 @@ async function check(site) {
           async flashMd5sum(address,size) {
             return window.sim.release.flash.find(e => e.address===address && e.bytes===size).md5;
           }
-          async after() {}
         }`,
     }));
     await page.goto("http://127.0.0.1:" + server.address().port);
@@ -53,7 +57,8 @@ async function check(site) {
     await page.locator("#confirm").check();
     await page.locator("#install").click();
     // Simulated disconnect in the body of the second transfer.
-    await status.filter({hasText:"transfer"}).waitFor();
+    await status.filter({hasText:"USB disconnected"}).waitFor();
+    assert.equal(await page.evaluate(() => window.sim.running), true);
     assert.deepEqual(await page.evaluate(() => window.sim.saved), [0]);
     await page.locator("#resume").click();
     await waitText("PocketGPT is ready. Type your own question on the round display.");
@@ -80,11 +85,23 @@ async function check(site) {
 }
 
 function createSimulatedPort(release) {
-  const sim=window.sim={release,saved:[],flash:[],interrupt:true,empty:false};
+  const sim=window.sim={release,saved:[],flash:[],interrupt:true,empty:false,running:false};
   const encoder=new TextEncoder();
   const decoder=new TextDecoder();
+  let dtr = false, rts = false, assertedAt = 0;
   const port={
+    getInfo() { return {usbVendorId: 0x303a, usbProductId: 0x1001}; },
+    async setSignals(signals) {
+      dtr = signals.dataTerminalReady ?? dtr;
+      if (signals.requestToSend === undefined) return;
+      const next = signals.requestToSend;
+      if (next && !rts) assertedAt = performance.now();
+      if (!next && rts && !dtr && performance.now() - assertedAt >= 100 && sim.flash.length === release.flash.length)
+        sim.running = true;
+      rts = next;
+    },
     async open() {
+      if (!sim.running) throw new Error("The chip is still in the bootloader.");
       let reader,entry,buffer,offset=0;
       const say=line => reader.enqueue(encoder.encode(line+"\n"));
       const need=() => say("PG CARD NEED "+entry.index+" "+offset+" "+Math.min(4096,entry.bytes-offset));
@@ -93,7 +110,9 @@ function createSimulatedPort(release) {
         if (entry) {
           buffer.set(bytes,offset); offset+=bytes.length;
           if (entry.index===1 && sim.interrupt) {
-            sim.interrupt=false;entry=null;say("PG ERR card 1 transfer");return;
+            sim.interrupt=false;entry=null;
+            reader.error(new DOMException("USB disconnected during card transfer.", "NetworkError"));
+            return;
           }
           if (offset<buffer.length) {need();return;}
           const hash=Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256",buffer)),
@@ -120,7 +139,7 @@ function createSimulatedPort(release) {
     },
     async close() {},
   };
-  Object.defineProperty(navigator,"serial",{configurable:true,value:{requestPort:async()=>port}});
+  Object.defineProperty(navigator,"serial",{configurable:true,value:{requestPort:async()=>Object.create(port)}});
 }
 
 if (require.main===module) {

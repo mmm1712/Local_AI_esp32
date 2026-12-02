@@ -56,6 +56,8 @@ export async function flashBoard(port, release, images, progress, importTool = (
   const transport = new Transport(port, false);
   const terminal = { clean() {}, write() {}, writeLine() {} };
   const loader = new ESPLoader({ transport, terminal, romBaudrate: 115200, baudrate: 460800 });
+  let failure;
+  let verified = false;
   try {
     await loader.main();
     if (loader.secureDownloadMode || loader.chip.CHIP_NAME !== "ESP32-S3" ||
@@ -75,8 +77,29 @@ export async function flashBoard(port, release, images, progress, importTool = (
       const digest = await loader.flashMd5sum(entry.address, entry.bytes);
       if (digest.toLowerCase() !== entry.md5) throw new Error("Flash readback failed for " + entry.path);
     }
-    await loader.after("hard_reset");
-  } finally {
+    verified = true;
+    // esptool-js 0.7.1 only releases RTS in HardReset. Pulse it explicitly
+    // with the boot strap released so the S3 starts the verified application.
+    await transport.setDTR(false);
+    try {
+      await transport.setRTS(true);
+      await new Promise(resolve => setTimeout(resolve, 200));
+    } finally {
+      await transport.setRTS(false);
+    }
+    await new Promise(resolve => setTimeout(resolve, 200));
+  } catch (error) {
+    failure = error;
+  }
+  try {
     await transport.disconnect();
+  } catch (error) {
+    // Native USB can disappear during a successful application reset.
+    if (!verified || port.readable || port.writable) failure ??= error;
+  }
+  if (failure) {
+    if (!verified) throw failure;
+    throw new Error("Flash verified. Press RESET on the XIAO, reconnect USB, then choose Finish card setup. " +
+                    failure.message, { cause: failure });
   }
 }

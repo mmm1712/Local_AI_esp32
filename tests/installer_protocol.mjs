@@ -53,21 +53,40 @@ test("serial stream frames fragmented UTF-8 and releases both locks", async () =
 });
 function stubFlasher(options) {
   const events=[];
-  class Transport { async disconnect(){events.push("disconnect");} }
+  class Transport {
+    async setDTR(value) { events.push("DTR " + value); }
+    async setRTS(value) {
+      events.push("RTS " + value);
+      if (value && options.failReset) throw new Error("port lost");
+    }
+    async disconnect() {
+      events.push("disconnect");
+      if (options.disappears) throw new Error("already disconnected");
+    }
+  }
   class ESPLoader {
     constructor(){ this.chip={CHIP_NAME:options.chip||"ESP32-S3",getChipFeatures:async()=>["Embedded PSRAM 8MB (AP_3v3)"]}; }
     async main(){} async detectFlashSize(){return options.size||"8MB";}
     async getSecurityInfo(){return {parsedFlags:{SECURE_BOOT_EN:!!options.secure},flashCryptCnt:0};}
     async writeFlash(config){assert.equal(config.eraseAll,false);events.push("write");}
     async flashMd5sum(addr){events.push("verify "+addr);return options.hash||"good";}
-    async after(){events.push("reset");}
   }
   return {events, importTool:async()=>({ESPLoader,Transport})};
 }
 const flash={flash:[{address:0,bytes:4,md5:"good",path:"test"}]};
 test("flash is read back before reset and the port is released",async()=>{
   const f=stubFlasher({});await flashBoard({},flash,[new Uint8Array(4)],()=>{},f.importTool);
-  assert.deepEqual(f.events,["write","verify 0","reset","disconnect"]);
+  assert.deepEqual(f.events,["write","verify 0","DTR false","RTS true","RTS false","disconnect"]);
+});
+test("reset failure releases RTS and offers a recovery path without reflashing", async () => {
+  const f = stubFlasher({failReset: true, disappears: true});
+  await assert.rejects(flashBoard({}, flash, [new Uint8Array(4)], () => {}, f.importTool),
+    /Flash verified.*Finish card setup.*port lost/);
+  assert.deepEqual(f.events, ["write","verify 0","DTR false","RTS true","RTS false","disconnect"]);
+});
+test("a verified reset tolerates the old USB port disappearing on close", async () => {
+  const f = stubFlasher({disappears: true});
+  await flashBoard({readable: null, writable: null}, flash, [new Uint8Array(4)], () => {}, f.importTool);
 });
 test("wrong hardware and a secured board are rejected before writing", async()=>{
   for(const input of [{chip:"ESP32-C3"},{size:"16MB"},{secure:true}]){
